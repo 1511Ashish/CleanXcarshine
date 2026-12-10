@@ -1,24 +1,60 @@
-import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Star } from 'lucide-react'
-import { A11y, Autoplay, Pagination } from 'swiper/modules'
-import { Swiper, SwiperSlide } from 'swiper/react'
-import type { Swiper as SwiperInstance } from 'swiper'
-import type { Review } from '../../types'
-import { testimonials } from '../../data'
-import 'swiper/css'
-import 'swiper/css/navigation'
-import 'swiper/css/pagination'
+import { useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import type { ReviewSlide } from '../../types'
 
-type ReviewItem = Review
+export function ReviewCarousel({ reviews }: { reviews: ReviewSlide[] }) {
+  const [index, setIndex] = useState(0)
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
+  const [animationKey, setAnimationKey] = useState(0)
+  const touchStartX = useRef<number | null>(null)
+  const pointerStartX = useRef<number | null>(null)
+  if (reviews.length === 0) return null
 
-export function ReviewCarousel({ reviews = testimonials }: { reviews?: ReviewItem[] }) {
-  const [swiper, setSwiper] = useState<SwiperInstance | null>(null)
-  if (!reviews.length) return null
+  const visibleReviews = Array.from({ length: Math.min(3, reviews.length) }, (_, offset) => reviews[(index + offset) % reviews.length])
+  const goTo = (nextIndex: number, direction: number) => {
+    setSlideDirection(direction > 0 ? 'next' : 'prev')
+    setAnimationKey(value => value + 1)
+    setIndex((nextIndex + reviews.length) % reviews.length)
+  }
+  const shift = (direction: number) => goTo(index + direction, direction)
 
-  return <div className="review-carousel">
-    <Swiper modules={[A11y, Autoplay, Pagination]} onSwiper={setSwiper} loop={reviews.length >= 3} autoplay={{ delay: 4500, disableOnInteraction: false, pauseOnMouseEnter: true }} pagination={{ clickable: true }} spaceBetween={18} slidesPerView={1} breakpoints={{ 768: { slidesPerView: 2 }, 1025: { slidesPerView: 3 } }}>
-      {reviews.map((review, index) => <SwiperSlide key={`${review.name}-${index}`}><article className="review-card"><span className="stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: review.rating }, (_, i) => <Star key={i} size={14} fill="currentColor" />)}</span><blockquote>“{review.quote}”</blockquote><div className="review-person"><div><strong>{review.name}</strong><span>{review.date || review.role}</span></div></div></article></SwiperSlide>)}
-    </Swiper>
-    <div className="review-carousel-controls"><button type="button" aria-label="Previous review" onClick={() => swiper?.slidePrev()}><ArrowLeft size={17} /></button><button type="button" aria-label="Next review" onClick={() => swiper?.slideNext()}><ArrowRight size={17} /></button></div>
+  return <div className="review-carousel" role="region" aria-label="Customer review carousel" aria-roledescription="carousel"
+    onTouchStart={event => {
+      touchStartX.current = event.changedTouches[0]?.clientX ?? null
+    }}
+    onTouchEnd={event => {
+      if (touchStartX.current === null) return
+      const endX = event.changedTouches[0]?.clientX
+      const distance = endX === undefined ? 0 : endX - touchStartX.current
+      if (Math.abs(distance) > 45) shift(distance < 0 ? 1 : -1)
+      touchStartX.current = null
+    }}
+    onTouchCancel={() => { touchStartX.current = null }}>
+    {reviews.some(review => review.sample) && <p className="review-sample-note">Illustrative sample reviews — these are not verified customer testimonials.</p>}
+    <div className="review-carousel-controls">
+      <span>{index + 1} / {reviews.length}</span>
+      <button aria-label="Previous reviews" onClick={() => shift(-1)}><ArrowLeft size={17}/></button>
+      <button aria-label="Next reviews" onClick={() => shift(1)}><ArrowRight size={17}/></button>
+    </div>
+    <div key={animationKey} className={`review-cards slide-${slideDirection}`} aria-live="polite"
+      onPointerDown={event => {
+        if (event.pointerType === 'mouse' && event.button === 0) pointerStartX.current = event.clientX
+      }}
+      onPointerUp={event => {
+        if (pointerStartX.current === null) return
+        const distance = event.clientX - pointerStartX.current
+        if (Math.abs(distance) > 55) shift(distance < 0 ? 1 : -1)
+        pointerStartX.current = null
+      }}
+      onPointerCancel={() => { pointerStartX.current = null }}
+      onDragStart={event => event.preventDefault()}>
+      {visibleReviews.map((review, position) => <article className="review-card" key={`${index}-${position}-${review.name}`}>
+        <div className="review-quote-mark" aria-hidden="true">“</div>
+        <blockquote>{review.content}</blockquote>
+        <div className="review-attribution"><strong>{review.name}</strong><span>{review.service}</span></div>
+        {review.sample && <small className="review-card-sample">Illustrative sample</small>}
+      </article>)}
+    </div>
+    <div className="review-dots">{reviews.map((review, i) => <button key={`${review.name}-${i}`} aria-label={`Show review set ${i + 1}`} aria-current={index === i} onClick={() => goTo(i, i >= index ? 1 : -1)}/>)}</div>
   </div>
 }

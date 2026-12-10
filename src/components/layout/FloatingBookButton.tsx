@@ -16,5 +16,5 @@ export function FloatingBookButton() {
     return () => observer.disconnect()
   }, [pathname])
 
-  return <Link aria-hidden={!visible} tabIndex={visible ? 0 : -1} className={`mobile-book${visible ? ' is-visible' : ''}`} to="/booking"><Sparkles size={15} /> Book a wash</Link>
+  return <Link aria-hidden={!visible} tabIndex={visible ? 0 : -1} className={`mobile-book${visible ? ' is-visible' : ''}`} to="/booking"><Sparkles size={15} /> Book an appointment</Link>
 }
