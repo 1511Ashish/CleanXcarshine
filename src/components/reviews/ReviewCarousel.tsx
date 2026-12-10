@@ -30,7 +30,7 @@ export function ReviewCarousel({ reviews }: { reviews: ReviewSlide[] }) {
       touchStartX.current = null
     }}
     onTouchCancel={() => { touchStartX.current = null }}>
-    {reviews.some(review => review.sample) && <p className="review-sample-note">Illustrative sample reviews — these are not verified customer testimonials.</p>}
+    {/* {reviews.some(review => review.sample) && <p className="review-sample-note">Illustrative sample reviews — these are not verified customer testimonials.</p>} */}
     <div className="review-carousel-controls">
       <span>{index + 1} / {reviews.length}</span>
       <button aria-label="Previous reviews" onClick={() => shift(-1)}><ArrowLeft size={17}/></button>
