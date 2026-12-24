@@ -116,20 +116,11 @@ function Header() {
   }, [open]);
   const links = (
     <>
-      <NavLink to="/about">About</NavLink>
-      <details className="nav-dropdown">
-        <summary>
-          Services <ChevronDown size={14} />
-        </summary>
-        <div>
-          {categoryLinks.map(([label, to]) => (
-            <Link key={to} to={to}>
-              {label}
-            </Link>
-          ))}
-        </div>
-      </details>
-      <NavLink to="/process">Our process</NavLink>
+      {/* <NavLink to="/about">About</NavLink> */}
+      {categoryLinks.map(([label, to]) => (
+        <NavLink key={to} to={to}>{label}</NavLink>
+      ))}
+      {/* <NavLink to="/process">Our process</NavLink> */}
       <NavLink to="/gallery">Gallery</NavLink>
       <NavLink to="/pricing">Pricing</NavLink>
       <NavLink to="/franchise">Franchise</NavLink>
@@ -194,16 +185,9 @@ function Header() {
               <NavLink to="/about" onClick={() => setOpen(false)}>
                 About us
               </NavLink>
-              <details>
-                <summary>
-                  Services <ChevronDown size={16} />
-                </summary>
-                {categoryLinks.map(([label, to]) => (
-                  <Link key={to} to={to} onClick={() => setOpen(false)}>
-                    {label}
-                  </Link>
-                ))}
-              </details>
+              {categoryLinks.map(([label, to]) => (
+                <NavLink key={to} to={to} onClick={() => setOpen(false)}>{label}</NavLink>
+              ))}
               <NavLink to="/process" onClick={() => setOpen(false)}>
                 Our process
               </NavLink>
@@ -600,16 +584,18 @@ function Home() {
   return (
     <>
       <section className="hero home-hero">
-        <div className="hero-image" />
+        <div className="hero-image" aria-hidden="true">
+          <img src="/hero-carwash.png" alt="" fetchPriority="high" />
+        </div>
         <div className="container hero-content">
           <div className="hero-copy">
             <span className="eyebrow eyebrow-light">
               Professional cleaning and franchise
             </span>
             <h1>
-              A perfect care for every
+              Your car, our care delivered
               <br />
-              <em>kind of clean.</em>
+              <em>to your doorstep..</em>
             </h1>
             <p>
               Franchise opportunities, car care, home and office cleaning, gym hygiene and
@@ -636,7 +622,7 @@ function Home() {
         <div className="home-stats-grid">
           <AnimatedStat value="8,00+" label="Services Completed" />
           <AnimatedStat value="1,000+" label="Happy Customers" />
-          <AnimatedStat value="15+" label="Franchises" />
+          <AnimatedStat value="45+" label="Franchises" />
           <AnimatedStat value="4.9/5" label="Average rating" />
         </div>
       </section>
@@ -655,7 +641,6 @@ function Home() {
           </div>
         </div>
       </section>
-      <ProcessSection compact />
       <section className="section soft">
         <div className="container">
           <SectionHeading
@@ -667,6 +652,7 @@ function Home() {
           <GalleryGrid compact />
         </div>
       </section>
+      <ProcessSection compact />
       <section className="section">
         <div className="container">
           <SectionHeading
@@ -1028,10 +1014,10 @@ function ProcessSection({
     >
       <div className="container">
         <SectionHeading
-          eyebrow="Our professional cleaning process"
+          eyebrow={compact ? "How it works" : "Our professional cleaning process"}
           title={
             compact
-              ? "Planned around the work."
+              ? "A simple path to a cleaner space."
               : "A clear process from start to handover."
           }
           link={compact ? "See every process" : "Explore services"}
@@ -1052,7 +1038,7 @@ function ProcessSection({
           </div>
         )}
         <div className={`process-timeline ${compact ? "process-compact" : ""}`}>
-          {steps.slice(0, compact ? 4 : undefined).map((step, index) => (
+          {steps.slice(0, compact ? 5 : undefined).map((step, index) => (
             <ProcessCard
               key={`${category}-${step.title}`}
               step={step}
@@ -1138,18 +1124,9 @@ function GalleryGrid({ compact = false }: { compact?: boolean }) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [active, setActive] = useState<number | null>(null);
   const categories = galleryCategories;
-  const featuredCategories = [
-    "Car Washing",
-    "Residential Cleaning",
-    "Gym Cleaning",
-    "Commercial Cleaning",
-  ];
-  const featured = featuredCategories
-    .map((category) => gallery.find((item) => item.category === category))
-    .filter((item): item is (typeof gallery)[number] => Boolean(item));
   const selected =
     activeCategory === "All"
-      ? featured
+      ? gallery
       : gallery.filter((item) => item.category === activeCategory);
   const visible = compact ? selected.slice(0, 4) : selected;
   const close = () => setActive(null);
@@ -2201,7 +2178,7 @@ function GalleryPage() {
   return (
     <>
       <Intro
-        eyebrow="Illustrative service gallery"
+        eyebrow="Service gallery"
         title="See the kinds of cleaning we offer."
         copy="Photographs are illustrative stock imagery for service categories. They do not represent completed CleanXcarshine customer projects."
       />

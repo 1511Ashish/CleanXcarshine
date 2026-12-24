@@ -1,45 +1,47 @@
 import type { GalleryItem, ProcessStep, PublishedReview, ReviewSlide } from './types'
-import { getService } from './serviceCatalog'
+export const galleryCategories = ['All', 'Car Wash', 'Home Cleaning', 'Gym Cleaning', 'Commercial Cleaning']
 
-const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1100&q=82`
-
-export const galleryCategories = ['All', 'Car Washing', 'Car Detailing', 'Bike Washing', 'Commercial Vehicle Cleaning', 'Sofa and Carpet Cleaning', 'Residential Cleaning', 'Office Cleaning', 'Gym Cleaning', 'Commercial Cleaning']
-
-const serviceGallery = (slug: string, title: string, category: string): Omit<GalleryItem, 'illustrative'> => {
-  const service = getService(slug)
-  if (!service) throw new Error(`Gallery item "${title}" references unknown service slug "${slug}"`)
-  return { title, category, image: service.image, alt: `${title}, illustrative ${category.toLowerCase()} service image`, description: `Illustrative imagery for ${service.shortDescription.toLowerCase()}` }
-}
+const galleryImage = (title: string, category: string, file: string): Omit<GalleryItem, 'illustrative'> => ({
+  title,
+  category,
+  image: `/${file}`,
+  alt: `${title}, illustrative ${category.toLowerCase()} service image`,
+  description: `Illustrative image for ${title.toLowerCase()}.`,
+})
 
 const galleryRecords: Omit<GalleryItem, 'illustrative'>[] = [
   ...[
-    ['dry-wash','Dry wash'],['basic-car-wash','Basic wash'],['dry-wash-polish','Wash and polish'],['basic-wash-polish','Exterior wash finish'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Car Washing')),
+    ['Dry Wash', 'car-dry-wash.jpg'],
+    ['Basic Wash', 'car-detailing.jpg'],
+    ['Dry + Polish', 'car-polishing.jpg'],
+    ['Basic + Polish', 'car-detailing.jpg'],
+    ['Detailing', 'car-interior-cleaning.jpg'],
+    ['Deep Cleaning', 'car-interior-cleaning.jpg'],
+    ['Two Wheeler Wash', 'bike-cleaning.jpg'],
+  ].map(([title, file]) => galleryImage(title, 'Car Wash', file)),
   ...[
-    ['car-detailing','Interior detailing'],['car-deep-cleaning','Deep vehicle clean'],['dry-wash-polish','Wash and polish'],['basic-wash-polish','Exterior wash finish'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Car Detailing')),
-  { title:'Motorcycle exterior wash',description:'Illustrative motorcycle washing service imagery.',category:'Bike Washing',image:photo('photo-1558981806-ec527fa84c39'),alt:'Motorcycle prepared for washing' },
-  { title:'Bike wheels and bodywork',description:'Illustrative motorcycle cleaning service imagery.',category:'Bike Washing',image:photo('photo-1558981403-c5f9899a28bc'),alt:'Motorbike bodywork and wheel' },
-  { title:'Motorcycle detail care',description:'Illustrative motorcycle wash service imagery.',category:'Bike Washing',image:photo('photo-1507035895480-2b3156c31fc8'),alt:'Motorcycle cleaning' },
-  { title:'Two-wheeler care',description:'Illustrative bike cleaning service imagery.',category:'Bike Washing',image:photo('photo-1449426468159-d96dbf08f19f'),alt:'Motorbike on an outdoor road' },
+    ['Sofa Cleaning', 'sofa-cleaning.jpg'],
+    ['Carpet Cleaning', 'floor-cleaning.jpg'],
+    ['Doormat Cleaning', 'tiles-cleaning.jpg'],
+    ['AC Cleaning', 'ac-cleaning.jpg'],
+    ['Water Tank Cleaning', 'water-tank-cleaning.jpg'],
+    ['Solar Panel Cleaning', 'solar-panel-cleaning.jpg'],
+    ['Chimney Cleaning', 'chimney-cleaning.jpg'],
+    ['Tiles Cleaning', 'tiles-cleaning.jpg'],
+    ['Wall Cleaning', 'floor-cleaning.jpg'],
+    ['Floor Tiles Cleaning', 'floor-cleaning.jpg'],
+    ['Kitchen Basic Cleaning', 'kitchen-basic-cleaning.jpg'],
+    ['Kitchen Deep Cleaning', 'kitchen-deep-cleaning.jpg'],
+  ].map(([title, file]) => galleryImage(title, 'Home Cleaning', file)),
   ...[
-    ['container-cleaning','Container wash'],['bus-washing','Bus cleaning'],['truck-washing','Truck wash'],['heavy-vehicle-washing','Heavy vehicle care'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Commercial Vehicle Cleaning')),
+    ['Gym Basic Cleaning', 'gym-basic-clean.jpg'],
+    ['Gym Deep Cleaning', 'gym-deep-clean.jpg'],
+  ].map(([title, file]) => galleryImage(title, 'Gym Cleaning', file)),
   ...[
-    ['sofa-cleaning','Sofa upholstery'],['carpet-cleaning','Carpet care'],['doormat-cleaning','Entry mat cleaning'],['carpet-cleaning','Fabric furniture care'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Sofa and Carpet Cleaning')),
-  ...[
-    ['ac-cleaning','AC cleaning'],['water-tank-cleaning','Water tank cleaning'],['wall-cleaning','Wall care'],['tiles-cleaning','Tile cleaning'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Residential Cleaning')),
-  ...[
-    ['office-furniture-cleaning','Office furniture'],['office-floor-cleaning','Office floor'],['workstation-cleaning','Workstation'],['general-office-cleaning','Office maintenance'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Office Cleaning')),
-  ...[
-    ['gym-floor-cleaning','Gym floor care'],['gym-equipment-cleaning','Gym equipment'],['exercise-machine-cleaning','Machine cleaning'],['gym-mirror-cleaning','Gym mirrors'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Gym Cleaning')),
-  ...[
-    ['corporate-office-cleaning','Corporate office'],['retail-store-cleaning','Retail space'],['showroom-cleaning','Showroom care'],['deep-commercial-cleaning','Commercial deep clean'],
-  ].map(([slug,title])=>serviceGallery(slug,title,'Commercial Cleaning')),
+    ['Truck Cleaning', 'truck-cleaning.jpg'],
+    ['Dumper Cleaning', 'container-cleaning.jpg'],
+    ['Luxury Bus Cleaning', 'bus-cleaning.jpg'],
+  ].map(([title, file]) => galleryImage(title, 'Commercial Cleaning', file)),
 ]
 
 // These are service illustrations, not photographs of completed Premia Carwash jobs.
